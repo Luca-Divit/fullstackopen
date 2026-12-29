@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "fullstack": "npm run dev & npm run dev --prefix ../../part4/bloglist",
+    "fullstack:test": "npm run dev & npm run start:test --prefix ../../part4/bloglist",
     "test": "vitest run"
   },
   "dependencies": {
