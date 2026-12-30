@@ -61,5 +61,18 @@ describe("Blog app", () => {
         page.getByText(/a test blog ?[ ,-] playwright/),
       ).toBeVisible();
     });
+
+    test("a blog can be liked", async ({ page }) => {
+      await page.getByRole("button", { name: "Create blog" }).click();
+      await page.getByLabel("Title").fill("a test blog");
+      await page.getByLabel("Author").fill("playwright");
+      await page.getByLabel("Url").fill("localhost");
+      await page.getByRole("button", { name: "Create blog" }).click();
+
+      await page.getByRole("button", { name: "show" }).click();
+      await expect(page.getByText("0")).toBeVisible();
+      await page.getByRole("button", { name: "like" }).click();
+      await expect(page.getByText("1")).toBeVisible();
+    });
   });
 });
