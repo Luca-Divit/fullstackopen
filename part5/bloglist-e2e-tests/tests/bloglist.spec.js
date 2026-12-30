@@ -1,7 +1,16 @@
 const { test, expect, beforeEach, describe } = require("@playwright/test");
 
 describe("Blog app", () => {
-  beforeEach(async ({ page }) => {
+  beforeEach(async ({ page, request }) => {
+    await request.post("http://localhost:5173/api/test/reset");
+    await request.post("http://localhost:5173/api/users", {
+      data: {
+        name: "Ajeje Brazorf",
+        username: "ajejeb",
+        password: "pluritimbrato",
+      },
+    });
+
     await page.goto("http://localhost:5173");
   });
 
@@ -9,7 +18,25 @@ describe("Blog app", () => {
     await expect(
       await page.getByRole("heading", { name: "Login" }),
     ).toBeVisible();
-    await expect(await page.getByLabel("Username")).toBeVisible();
-    await expect(await page.getByLabel("Password")).toBeVisible();
+    await expect(page.getByLabel("Username")).toBeVisible();
+    await expect(page.getByLabel("Password")).toBeVisible();
+  });
+
+  describe("Login", () => {
+    test("succeeds with correct credentials", async ({ page }) => {
+      await page.getByLabel("Username").fill("ajejeb");
+      await page.getByLabel("Password").fill("pluritimbrato");
+      await page.getByRole("button", { name: "Login" }).click();
+
+      await expect(page.getByText("Ajeje Brazorf logged in")).toBeVisible();
+    });
+
+    test("fails with wrong credentials", async ({ page }) => {
+      await page.getByLabel("Username").fill("ajejeb");
+      await page.getByLabel("Password").fill("nopluritimbrato");
+      await page.getByRole("button", { name: "Login" }).click();
+
+      await expect(page.locator(".error")).toBeVisible();
+    });
   });
 });
