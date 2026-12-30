@@ -39,4 +39,27 @@ describe("Blog app", () => {
       await expect(page.locator(".error")).toBeVisible();
     });
   });
+
+  describe("When logged in", () => {
+    beforeEach(async ({ page }) => {
+      await page.getByLabel("Username").fill("ajejeb");
+      await page.getByLabel("Password").fill("pluritimbrato");
+      await page.getByRole("button", { name: "Login" }).click();
+    });
+
+    test("a new blog can. be created", async ({ page }) => {
+      await page.getByRole("button", { name: "Create blog" }).click();
+
+      await page.getByLabel("Title").fill("a test blog");
+      await page.getByLabel("Author").fill("playwright");
+      await page.getByLabel("Url").fill("localhost");
+
+      await page.getByRole("button", { name: "Create blog" }).click();
+
+      await expect(page.locator(".notification")).toBeVisible();
+      await expect(
+        page.getByText(/a test blog ?[ ,-] playwright/),
+      ).toBeVisible();
+    });
+  });
 });
